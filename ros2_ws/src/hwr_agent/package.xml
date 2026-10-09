@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hwr_agent</name><version>0.0.1</version>
+  <description>Guarded gateway skills, tool manifest, MCP server, and mission loop.</description>
+  <maintainer email="96370473+Porkchop911@users.noreply.github.com">Niko</maintainer><license>MIT</license>
+  <exec_depend>ament_index_python</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
