@@ -3,7 +3,7 @@
 # because ~/ros2_ws/.robotrc sources local_setup.zsh files.
 param(
     [Parameter(Mandatory, ValueFromRemainingArguments)][string[]]$Cmd,
-    [string]$Robot = 'ubuntu@<ROBOT_IP>'
+    [string]$Robot = "ubuntu@$(if ($env:ROBOT_IP) { $env:ROBOT_IP } else { '<ROBOT_IP>' })"
 )
 $payload = 'source $HOME/ros2_ws/.robotrc >/dev/null 2>&1; ' + ($Cmd -join ' ')
 $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($payload))

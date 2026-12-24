@@ -1,8 +1,11 @@
-# highwonder_rework
+# DOZorin
 
 Ground-up rework of the control software for the **Hiwonder ROSOrin Mecanum Pro** robot (Jetson Orin Nano, `ubuntu@<ROBOT_IP>`). Goal: our own code for every robot-specific layer — serial protocol, kinematics, safety, odometry, SLAM, localization, navigation, arm control — ending in an autonomous robot commanded by an agentic LLM through a clean Python API/CLI/tool-server.
 
 The factory stack stays intact and remains the boot default; this stack **takes over and hands back** the hardware cleanly (see `plan/01-phase0-devloop.md`).
+
+Set `ROBOT_IP` (and `LM_STUDIO_URL` on the robot) to your own addresses before using the deploy scripts or the CLI.
+Photos and maps from phases 4, 6, 8 and 9 show a private home and are not published, so some links in `plan/` have no target.
 
 ## Current state
 

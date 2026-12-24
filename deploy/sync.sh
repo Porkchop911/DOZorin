@@ -3,7 +3,7 @@
 # Mirrors git-tracked (+ untracked-but-not-ignored) files, minus evidence/.
 # Runtime state and colcon outputs are protected from deletion.
 set -euo pipefail
-ROBOT="${ROBOT:-ubuntu@<ROBOT_IP>}"
+ROBOT="${ROBOT:-ubuntu@${ROBOT_IP:-<ROBOT_IP>}}"
 DEST="${DEST:-hwr}"
 cd "$(dirname "$0")/.."
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import os
 import subprocess
 import threading
 import sys
@@ -20,7 +21,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hwr_core"))
 from hwr_core.arm.kinematics import ArmKinematics, joints_to_pulses  # noqa: E402
 
-ROBOT = "ubuntu@<ROBOT_IP>"
+ROBOT = "ubuntu@" + os.environ.get("ROBOT_IP", "<ROBOT_IP>")
 SHELL = "source ~/hwr/deploy/env.zsh; python3 ~/hwr/tools/servo_shell.py"
 
 

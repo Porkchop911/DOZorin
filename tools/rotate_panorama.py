@@ -15,7 +15,7 @@ import time
 import requests
 
 
-DEFAULT_URL = "http://<ROBOT_IP>:8090"
+DEFAULT_URL = f"http://{os.environ.get('ROBOT_IP', '<ROBOT_IP>')}:8090"
 
 
 class Gateway:

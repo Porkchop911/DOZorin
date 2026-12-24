@@ -13,7 +13,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("distance", type=float)
     parser.add_argument("--gateway-url", default=os.environ.get(
-        "HWR_GATEWAY_URL", "http://<ROBOT_IP>:8090"))
+        "HWR_GATEWAY_URL", f"http://{os.environ.get('ROBOT_IP', '<ROBOT_IP>')}:8090"))
     parser.add_argument("--vlm-url", default=os.environ.get(
         "LM_STUDIO_URL", "http://127.0.0.1:1234/v1"))
     parser.add_argument("--model", default=os.environ.get(

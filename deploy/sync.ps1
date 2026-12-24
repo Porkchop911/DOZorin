@@ -2,7 +2,7 @@
 # Mirrors git-tracked (+ untracked-but-not-ignored) files, minus evidence/.
 # Runtime state and colcon outputs are protected from deletion.
 param(
-    [string]$Robot = 'ubuntu@<ROBOT_IP>',
+    [string]$Robot = "ubuntu@$(if ($env:ROBOT_IP) { $env:ROBOT_IP } else { '<ROBOT_IP>' })",
     [string]$Dest = 'hwr'
 )
 $ErrorActionPreference = 'Stop'

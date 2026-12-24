@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-DEFAULT_URL = "http://<ROBOT_IP>:8090"
+DEFAULT_URL = f"http://{os.environ.get('ROBOT_IP', '<ROBOT_IP>')}:8090"
 _FLOOR_HAZARD_WORDS = ("wire", "cable", "cord", "clothing", "chair",
                        "obstruction", "clutter", "object on floor")
 

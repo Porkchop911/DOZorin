@@ -8,7 +8,7 @@ param([switch]$Register)
 
 $repo = Split-Path -Parent $PSScriptRoot
 $python = 'C:\Python314\python.exe'   # the python the Windows firewall already allows for the relays
-$robot = '<ROBOT_IP>'
+$robot = if ($env:ROBOT_IP) { $env:ROBOT_IP } else { '<ROBOT_IP>' }
 $logs = Join-Path $repo 'evidence\phase10'
 
 if ($Register) {
