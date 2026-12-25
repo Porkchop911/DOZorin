@@ -151,16 +151,16 @@ user's help ("at the window") + a depth pixel; the 4B named the robot's own grip
 
 | Run | Got to | Stopped by | Fix |
 |---|---|---|---|
-| 1 | pick held | straight carry blocked by a sock on the line | `df88350` nav goal to the standoff |
-| 2 | standoff, set-down, truck seen | re-pick out of reach (set at 0.275, landed 0.29-0.31) | `5b52d6d` |
+| 1 | pick held | straight carry blocked by a sock on the line | `e06382b` nav goal to the standoff |
+| 2 | standoff, set-down, truck seen | re-pick out of reach (set at 0.275, landed 0.29-0.31) | `e9e8609` |
 | 3 | - | "sock" = the tether cable in view; missed | user moved the cable |
-| 4 | re-pick held (635) | bed 1.13 m: inflated truck blocks costmap moves at 0.7 m | `12c693b` costmap move to the block + <= 0.25 m odometry drive |
-| 5 | set-down | re-pick point inside the 0.19 m wheel guard | `b2d4bf5` set down at 0.225, point nearest 0.225 m |
+| 4 | re-pick held (635) | bed 1.13 m: inflated truck blocks costmap moves at 0.7 m | `f44cf53` costmap move to the block + <= 0.25 m odometry drive |
+| 5 | set-down | re-pick point inside the 0.19 m wheel guard | `c913dd1` set down at 0.225, point nearest 0.225 m |
 | 6 | pick held, standoff | truck not seen from 1.1 m (VLM) | open: see below |
 
 - Truck anchor from 1.7 m away (depth on its top) was ~0.4 m short: true ~(-0.50, 1.28) map, which matches
   the pre-reboot place (-0.47, 1.24). The standoff is computed from the anchor, so it looked from 1.1 m.
-- `truck` hits inside the 0.19 m wheel guard are dropped (`d52dab5`).
+- `truck` hits inside the 0.19 m wheel guard are dropped (`5841a29`).
 - Failed deliveries leave set-down socks around the standoff.
 
 Next: re-anchor the truck from <= 0.8 m, rerun `sockmark(max_socks=1)`; then check the odometry drive and
