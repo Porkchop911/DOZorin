@@ -872,8 +872,15 @@ def test_deliver_goes_to_the_standoff_on_the_box_front_normal_when_face_is_given
     monkeypatch.setattr(skills, "_get", lambda path, binary=False: {"localization": {"healthy": True}})
     goals = []
     monkeypatch.setattr(skills, "goto", lambda x, y, yaw=0.0: goals.append((x, y, yaw)))
-    monkeypatch.setattr(skills, "_drive_near", lambda *a, **k: (_ for _ in ()).throw(StopIteration))
-    with pytest.raises(StopIteration):  # the goto is all this test is about
+
+    class PastTheGoto(Exception):
+        """Ends the run after the goto: that is all this test is about."""
+
+    def stop(*args, **kwargs):
+        raise PastTheGoto
+
+    monkeypatch.setattr(skills, "_drive_near", stop)
+    with pytest.raises(PastTheGoto):
         skills._deliver([-1.0, 0.5], "cardboard box", 0.12, 0.15, 0.35, (0.25, 0.3), 0.0)
     assert goals == [(-1.0 + skills.STANDOFF, 0.5, math.pi)]
 
