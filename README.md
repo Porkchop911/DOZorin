@@ -91,4 +91,4 @@ On Windows, use `sync.ps1` and `remote.ps1`. Then copy `config/hwr.env.example` 
 
 The camera driver and the lidar driver are the vendor's. Everything above them is this project's own code: the vendor software was only read as a specification ([reference sheet](plan/90-clean-room-reference.md)), never copied.
 
-The `hackathon` branch holds the version behind [ColonyPicker](https://github.com/Porkchop911/ColonyPicker_Metahackathon), a robot arm that picks bacterial colonies.
+This stack also runs the robot in [ColonyPicker](https://github.com/Porkchop911/ColonyPicker_Metahackathon), where the arm picks bacterial colonies from agar plates.
