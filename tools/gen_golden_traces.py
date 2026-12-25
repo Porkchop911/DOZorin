@@ -4,20 +4,19 @@ The vendor SDK is executed as an oracle (never copied): each API call's TX
 bytes are captured and written to hwr_core/tests/fixtures/golden_traces.json.
 test_golden.py then asserts our clean-room codecs emit identical frames.
 
-Run once on the PC (vendor tree required):
-    python tools/gen_golden_traces.py
+Run once on the PC. HWR_VENDOR_SDK is the path of the vendor's ros_robot_controller_sdk.py:
+    HWR_VENDOR_SDK=.../ros_robot_controller_sdk.py python tools/gen_golden_traces.py
 """
 import importlib.util
 import json
+import os
 import pathlib
 import struct
 import sys
 import threading
 import types
 
-SDK_PATH = pathlib.Path(
-    r"D:\robot\Hiwonder_software_stack\vendor\src_ros2\src\driver"
-    r"\ros_robot_controller\ros_robot_controller\ros_robot_controller_sdk.py")
+SDK_PATH = pathlib.Path(os.environ.get("HWR_VENDOR_SDK", "ros_robot_controller_sdk.py"))
 OUT_PATH = pathlib.Path(__file__).resolve().parents[1] / \
     "hwr_core" / "tests" / "fixtures" / "golden_traces.json"
 

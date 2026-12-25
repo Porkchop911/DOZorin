@@ -38,8 +38,7 @@ User chose "Restart stack without park" (m00121). Result:
 ## Runs 17-18 (evidence on disk)
 
 `evidence/phase20/run17/` and `evidence/phase20/run18/` hold `overview_arm.jpg`, `reference.jpg`,
-`probe*.jpg`, `aim*.jpg`, `shot_*_touch.jpg`, `<color>_<n>_touch_arm.jpg` and `touches.csv`. Run 18's
-console log: `D:/robot/.pi/tasks/01a16ebe-ad23-74b1-86b3-252d70b5ff4e-67116/bd06d6888.output`.
+`probe*.jpg`, `aim*.jpg`, `shot_*_touch.jpg`, `<color>_<n>_touch_arm.jpg` and `touches.csv`.
 
 The instrumented probe stage (old ranked step 1) is in `tools/needle_touch.py`: probe snapshots
 `probe{dot}_{axis}{plus,minus}.jpg`, per-probe candidate lists with distances from the reference dot, a

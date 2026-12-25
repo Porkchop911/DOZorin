@@ -1,122 +1,94 @@
 # DOZorin
 
-Ground-up rework of the control software for the **Hiwonder ROSOrin Mecanum Pro** robot (Jetson Orin Nano, `ubuntu@<ROBOT_IP>`). Goal: our own code for every robot-specific layer — serial protocol, kinematics, safety, odometry, SLAM, localization, navigation, arm control — ending in an autonomous robot commanded by an agentic LLM through a clean Python API/CLI/tool-server.
+[![tests](https://github.com/Porkchop911/DOZorin/actions/workflows/tests.yml/badge.svg)](https://github.com/Porkchop911/DOZorin/actions/workflows/tests.yml)
 
-The factory stack stays intact and remains the boot default; this stack **takes over and hands back** the hardware cleanly (see `plan/01-phase0-devloop.md`).
+A control and autonomy stack for the **Hiwonder ROSOrin**, a mobile robot with mecanum wheels, a 5-axis arm, a lidar and a depth camera. Written from scratch in Python on ROS 2 Humble, it replaces the vendor software from the serial protocol up to mapping, navigation and arm control. A language model can drive the robot through a small set of safe tools.
 
-Set `ROBOT_IP` (and `LM_STUDIO_URL` on the robot) to your own addresses before using the deploy scripts or the CLI.
-Photos and maps from phases 4, 6, 8 and 9 show a private home and are not published, so some links in `plan/` have no target.
+![The robot explores a simulated lab, finds itself again after being moved, and drives to a goal](docs/img/sim_demo.gif)
 
-## Current state
+*The mapping, localization and navigation code in the included 2D simulator, with wheel slip and lidar noise. Left: the simulated lab. Right: only what the robot knows.*
 
-Implementation is active and progress is evidence-gated:
+## Try it without a robot
 
-- **Phases 0–1 accepted:** takeover/handback workflow, clean-room RRC protocol,
-  golden traces, and live motor/servo verification.
-- **Phase 2 partially accepted:** kinematics, bounded safety primitives, Robot
-  facade, and bench validation are complete; floor calibration and square runs remain.
-- **Phase 3 static live graph passed:** ROS messages, priority command mux, driver,
-  base pipeline, URDF, teleop, CLI, and bag tools exist; floor runs/bags/RViz remain.
-- **Phase 4 static live sensors passed:** lidar filtering, RGB-D wrapper and depth
-  bumper, and IMU filter publish at target rates; empirical drift/FOV gates remain.
-- **Phase 4 semantic perception passed live:** the articulated camera TF defect
-  was fixed, a three-view RGB sweep was captured, and Windows `hwr describe`
-  correctly ran authenticated snapshots through localhost LM Studio.
-- **Phase 5 static live odometry passed:** scan matching, fusion, ROS wrapper,
-  exclusive TF handoff, and offline replay exist; moving-loop acceptance remains.
-- **Phase 6 stationary live mapping passed:** keyframed scan-to-map correction,
-  log-odds mapping, map/pose/health publication, and PGM+YAML save exist; an attended
-  teleop loop and wall-overlay acceptance remain.
-- **2026-07-22 partial moving map captured:** one attended quarter-turn expanded
-  the map and stopped correctly. Subsequent actuation was refused internally, so
-  the partial map was saved as evidence and localization/navigation were not run.
-  The refusal was traced to power gates removed by operator decision on 2026-07-22.
-- **Phases 7–10 are built, not physically accepted:** coarse global relocalization
-  + MCL, live/static costmaps, A*, forward-only recovery, frontier
-  exploration, arm/aim/gripper services, authenticated gateway, full CLI, agent
-  skills/tool manifest/MCP shim, and LM Studio mission loop are present. Their live
-  gates remain deliberately open.
-- **Phase 11 foundation exists:** disabled-by-default systemd service, reversible
-  boot switch, dependency installer, and runbook. Do not enable it before an HWR map,
-  gateway token, and Phase 7–10 live gates are accepted.
+```bash
+git clone https://github.com/Porkchop911/DOZorin.git && cd DOZorin
+python -m pip install -e "hwr_core[dev]"
+python tools/sim_demo.py --gif run.gif      # the run above, in under a minute
+python -m pytest -q hwr_core                # the test suite
+```
 
-The 2026-07-21 live session handed back cleanly. The subsequent no-takeover
-deployment built all 14 packages and passed the new Jetson tests plus gateway
-authentication smoke test. Power telemetry is observational only; the human
-operator is solely responsible for power decisions.
+The demo explores an unknown room, gets moved without being told, finds itself on its own map and drives to a goal. In ten runs with different random noise it always mapped at least 98% of the floor, found itself to within about 10 cm and stopped within 13 cm of the goal.
 
-The detailed checklist and acceptance criteria live in [`plan/`](plan/):
+## What's inside
 
-| File | Content |
+| Layer | What it does |
 |---|---|
-| [`plan/00-masterplan.md`](plan/00-masterplan.md) | Requirements, architecture, target repo layout, phase overview, risks |
-| `plan/01…12-phase*.md` | One detailed subplan per phase: objective, granular subtasks, acceptance test + evidence spec, safety/rollback |
-| [`plan/90-clean-room-reference.md`](plan/90-clean-room-reference.md) | Protocol/kinematics/URDF facts extracted from the vendor stack (the clean-room spec) |
-| [`plan/91-conventions.md`](plan/91-conventions.md) | Working rules: bench-first, operator power responsibility, evidence-gated progress, Jazzy-ready code |
-| [`plan/92-decisions.md`](plan/92-decisions.md) | Architecture decision records |
+| Serial protocol | Clean-room driver for the robot's STM32 controller board. Its frames match 12 recorded vendor frames byte for byte, with 2 checksum errors in 8,623 frames on the robot |
+| Base | Mecanum kinematics, command priorities, speed limits, watchdog and emergency stop |
+| Odometry | Laser scan matching fused with commanded speed and the IMU, because the board reports no wheel encoders |
+| Mapping | Occupancy grid with scan-to-map correction |
+| Localization | Particle filter with global relocalization |
+| Navigation | Costmap, A* planner, holonomic controller, bounded replanning |
+| Exploration | Ranks map frontiers by new information, clearance and travel cost |
+| Arm | Forward and inverse kinematics, cube detection from the camera on the arm, pick, place and stack |
+| Agent | Authenticated HTTP gateway, command line and MCP tools, so a model can call `turn`, `goto_place` or `pick` |
 
-Work proceeds phase by phase; a phase's checkboxes flip only when its acceptance test has produced the specified evidence artifact.
-
-## Sockmark (socks into a container)
-
-`GatewaySkills.sockmark(max_socks, truck="laundry basket", bed_past=0.15, final=0.35, reach_drop=(0.25, 0.30))`
-runs: find the container, then repeat find sock, drive to it, grip and lift, carry to the container, drop, back off 0.15 m,
-turn 150 deg. The sock is never set down and re-picked. Live logs and the failure table are in `plan/19-sockmark.md`.
-Delivered 2026-10-20 (user-checked): the toy truck once, then the basket repeatedly.
-
-### Pitfalls and engineering challenges
-
-| Problem | What happened | What we do |
-|---|---|---|
-| The VLM names things wrongly | The 4B model calls a sweatshirt, pants and a drying rack a "sock" or "laundry basket". | A second yes/no ask on a crop (`_is_sock`). It is too strict at range, so far socks get rejected. Containers: depth-measure the rim and anchor it; don't trust a sighting. |
-| The VLM is not repeatable | The same view returned a sock once and `[]` the next time. | Sweep many views (all pans per tilt, stop at the first hit); retry the whole search, not one view. |
-| The held sock blinds the lidar | A sock 13-30 cm ahead looked like a wall: costmap "blocked", clearance 0 everywhere. | `nav_node` masks returns under 0.30 m within +-50 deg of the front while the gripper is closed. |
-| The arm can't drop into a tall container | Carry pose puts the tip only 0.17 m ahead, which is the bumper. Releasing there lands on the rim, or the robot shoves the container. | Stop with the front rim 0.20 m ahead, extend with `/arm/reach` over the rim (z 0.30 over a 0.25 m rim), release. `/arm/place` caps z at 0.25. |
-| The sock sticks to the jaws | It stayed on the fingertips after opening. | After opening: tip the jaws about 30 deg further down, wiggle the gripper, return to carry. |
-| Anchor errors | An anchor at the container's edge missed; an old entry averaged into the new one; the container moved when bumped. | Anchor the centre of the front rim; delete the old `places.yaml` entry first; re-measure after any bump. |
-| Localization drifts mid-run | A carry stopped 1 m short because the map pose was wrong. | `_deliver` relocalizes (about 30 s) when localization is unhealthy. |
-| Reverse is the only unprotected move | `/drive` refuses reverse; the arm sweep and retrace budget refused or moved the arm with a limp servo. | `/motion/back` is arm-free and capped at 0.15 m per call. |
-| Standing on a sock | The shoulder servo stalls when the lift is blocked by the sock under the robot. | A pinned lift opens the gripper, backs off and tries the next sock. |
-
-Known gaps: a gateway read timeout aborts the whole run (it should retry once); the not-a-sock check needs tuning for far socks;
-the 0.15 m basket centre offset is a guess.
-
-## Development quickstart
-
-Run the framework-free suite on the PC:
-
-```powershell
-cd hwr_core
-python -m pip install -e ".[dev]"
-python -m pytest -q
+```mermaid
+flowchart LR
+  A["LLM agent or CLI (PC)"] -->|HTTP, token| G[hwr_gateway]
+  subgraph Robot["Robot: Jetson Orin Nano, ROS 2"]
+    G --> N["navigation, exploration, arm"]
+    S["lidar, depth camera, IMU"] --> O["odometry, mapping, localization"] --> N
+    N --> B["base: priorities, limits, watchdog, stop"] --> D["driver: serial protocol"]
+  end
+  D --> M["STM32 board: wheels, servos, IMU"]
 ```
 
-Deploy and build on the robot:
+`hwr_core` holds the algorithms and has no ROS imports, so they run and are tested on any PC. The ROS packages in `ros2_ws` are thin nodes around it.
 
-```powershell
-.\deploy\sync.ps1
-.\deploy\remote.ps1 "cd ~/hwr && ./deploy/build.sh"
+**The model decides what to do, code decides how.** Loops that need a check at every step run on the robot, and the model makes one call. "Turn around" went from 15 model calls and 73 s to 3 calls and 19 s that way.
+
+## Results on the robot
+
+| Task | Result |
+|---|---|
+| Turns of 90, 180 and 360 degrees | Within 4 degrees by odometry |
+| Relocalization on a saved map | Recovered its pose from a standing start; the trials that carry the robot across the room are still open |
+| Navigation | Goals up to 1 m across a furnished room. After one contact with a chair, the robot refuses to move on stale or unclear sensor data |
+| Picking cubes off the floor | 12 of 14 near-vertical picks held; 8 of 8 in the last session |
+| Stacking three cubes from one command | 3 of 25 attempts, so not reliable yet. The best took 41 s |
+| Collecting socks into a basket | Several delivered in one room: find, grip, carry, drop over the rim, go back. Distant socks are often missed |
+
+![Three cubes on the floor before the run, and the finished tower seen from above](docs/img/cube_stack.jpg)
+
+*A successful stack, seen from the camera on the arm: before and after one command.*
+
+This is a research prototype for one robot, run with a person beside it. Each phase in [`plan/`](plan/00-masterplan.md) has an acceptance test, and a box is only ticked once its evidence exists.
+
+## Run it on the robot
+
+The factory software stays installed. `deploy/takeover.sh` stops it and frees the hardware, `deploy/handback.sh` restores it.
+
+```bash
+export ROBOT_IP=<your robot>
+deploy/sync.sh                                         # copy the repository to ~/hwr on the robot
+deploy/remote.sh "cd ~/hwr && ./deploy/build.sh"       # build the ROS packages
 ```
 
-Before starting the gateway, run `deploy/install_deps.sh`, copy
-`config/hwr.env.example` to `config/hwr.env`, and replace the placeholder with a
-random token of at least 24 characters. From the PC, set the same
-`HWR_GATEWAY_TOKEN`, then use `python cli/hwr.py status`; `--help` lists drive,
-navigation, exploration, arm, snapshot, map, telemetry, and estop commands.
+On Windows, use `sync.ps1` and `remote.ps1`. Then copy `config/hwr.env.example` to `config/hwr.env`, set your own gateway token, and follow the [runbook](docs/RUNBOOK.md).
 
-Power telemetry never controls takeover or actuation; power decisions belong to
-the human operator. Keep the robot attended with the estop path in reach. Take over with
-`deploy/takeover.sh` and always restore the factory stack with `deploy/handback.sh`.
+## Repository
 
-## From-scratch policy
+| Path | Content |
+|---|---|
+| `hwr_core/` | Protocol, kinematics, safety, odometry, mapping, localization, navigation and arm control, with the tests |
+| `ros2_ws/src/` | 14 ROS 2 packages: driver, base, sensors, mapping, navigation, arm, gateway, agent tools and more |
+| `tools/` | Simulator, simulated demo, live test scripts and diagnostics |
+| `cli/`, `deploy/` | Command line, sync, build, takeover and handback |
+| `docs/` | [Runbook](docs/RUNBOOK.md) and [protocol notes](docs/PROTOCOL.md) |
+| `plan/` | Phase plans with acceptance tests, [design decisions](plan/92-decisions.md) and [working rules](plan/91-conventions.md) |
+| `evidence/` | Photos, logs and measurements behind the ticked boxes. Pictures and maps of a private home are left out, so a few links in `plan/` have no target |
 
-**We write:** RRC serial protocol, mecanum kinematics, odometry (velocity model + IMU + our own laser scan matching), safety layer, arm control + IK, URDF, teleop/CLI/gateway, occupancy-grid SLAM, particle-filter localization, A* planner + holonomic local controller, frontier exploration, LLM agent tool server.
+The camera driver and the lidar driver are the vendor's. Everything above them is this project's own code: the vendor software was only read as a specification ([reference sheet](plan/90-clean-room-reference.md)), never copied.
 
-**We reuse (justified exceptions, each recorded in `plan/92-decisions.md`):** the OS and ROS 2 middleware itself (rclpy, DDS, TF2, RViz, rosbag2), the closed Deptrum Aurora 930 camera driver, initially the prebuilt `sclidar_ros2` lidar node (own UART driver is a stretch milestone, task 4.4), and the CH341 kernel driver. Platform ≠ robot logic.
-
-**Clean-room rule:** vendor code in `D:\robot\Hiwonder_software_stack\vendor\` is *read as a specification*, never copied. Our implementations cite the reference facts in `plan/90-clean-room-reference.md`.
-
-## Related repos
-
-- `D:\robot\Hiwonder_software_stack` — snapshot + documentation of the existing stack (hardware specs in `docs/HARDWARE.md`, provenance, operating guides).
-- `D:\robot\src_ros2` — vendor workspace mirror with the original git history.
+The `hackathon` branch holds the version behind [ColonyPicker](https://github.com/Porkchop911/ColonyPicker_Metahackathon), a robot arm that picks bacterial colonies.

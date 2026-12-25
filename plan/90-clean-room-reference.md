@@ -1,6 +1,6 @@
 # Clean-room reference — hardware & protocol facts
 
-Extracted 2026-07-07 by *reading* the vendor stack (`D:\robot\Hiwonder_software_stack\vendor\src_ros2\src\`) and the live robot. This file is the specification our implementations are written against; vendor code is never copied. Line references are into the vendor tree for re-verification.
+Extracted 2026-07-07 by *reading* the vendor stack (its ROS 2 workspace, `src_ros2/src/`) and the live robot. This file is the specification our implementations are written against; vendor code is never copied. Line references are into the vendor tree for re-verification.
 
 ## RRC serial protocol (STM32 ↔ Jetson)
 
@@ -82,4 +82,4 @@ Also on robot but being **replaced by our code**: `robot_localization` (EKF), `r
 - Robot: `ssh ubuntu@<ROBOT_IP>` (key auth, passwordless sudo). PowerShell quoting mangles SSH args — use the base64 pattern: build script → `[Convert]::ToBase64String` → `ssh … "echo <b64> | base64 -d | zsh"` (zsh needed for ROS env: bash drops `ROS_LOCALHOST_ONLY=0` and silently kills DDS discovery). Never retry-storm SSH (sshd MaxStartups self-DoS).
 - Factory autostart: `start_app_node.service` → `bringup.launch.py`. `ROS_DOMAIN_ID=0`, FastDDS.
 - Battery telemetry: `/ros_robot_controller/battery` (mV). It is observational only in HWR; the human operator makes all power decisions. Pack: 11.1 V 6000 mAh; charge only powered off.
-- Full hardware datasheet: `D:\robot\Hiwonder_software_stack\docs\HARDWARE.md`; User Manual PDF §1.10 for component specs.
+- Component specs: vendor user manual (PDF), §1.10.

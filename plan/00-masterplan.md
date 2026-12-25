@@ -1,4 +1,4 @@
-# Masterplan — highwonder_rework
+# Masterplan
 
 Rebuild the ROSOrin Mecanum Pro's control software from scratch: full hardware control **and hand-rolled autonomy** (own SLAM, localization, planning), ending with the robot autonomously driven by an agentic LLM. This file is the top-level map; each phase has a detailed subplan (`01…12-phase*.md`).
 

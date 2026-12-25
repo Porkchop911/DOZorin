@@ -3,7 +3,7 @@
 <package format="3">
   <name>hwr_msgs</name>
   <version>0.0.1</version>
-  <description>Interfaces for the highwonder rework stack.</description>
+  <description>Interfaces of the DOZorin stack.</description>
   <maintainer email="96370473+Porkchop911@users.noreply.github.com">Niko</maintainer>
   <license>MIT</license>
 
