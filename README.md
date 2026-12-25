@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Porkchop911/DOZorin/actions/workflows/tests.yml/badge.svg)](https://github.com/Porkchop911/DOZorin/actions/workflows/tests.yml)
 
-A control and autonomy stack for the **Hiwonder ROSOrin**, a mobile robot with mecanum wheels, a 5-axis arm, a lidar and a depth camera. Written from scratch in Python on ROS 2 Humble, it replaces the vendor software from the serial protocol up to mapping, navigation and arm control. A language model can drive the robot through a small set of safe tools.
+A control and autonomy stack for the **Hiwonder ROSOrin**, a mobile robot with mecanum wheels, a 5-axis arm, a lidar and a depth camera. Written from scratch in Python on ROS 2 Humble, it replaces the vendor software from the serial protocol up to mapping, navigation and arm control. A language model drives the robot through about 40 tools whose limits are enforced on the robot, not in the prompt.
 
 ![The robot explores a simulated lab, finds itself again after being moved, and drives to a goal](docs/img/sim_demo.gif)
 
@@ -44,7 +44,7 @@ flowchart LR
   D --> M["STM32 board: wheels, servos, IMU"]
 ```
 
-`hwr_core` holds the algorithms and has no ROS imports, so they run and are tested on any PC. The ROS packages in `ros2_ws` are thin nodes around it.
+`hwr_core` holds the algorithms and has no ROS imports, so they run and are tested on any PC; that is what the test suite and the simulator above cover. The ROS packages in `ros2_ws` wrap it for the robot and are built and run there, not in the automatic checks.
 
 **The model decides what to do, code decides how.** Loops that need a check at every step run on the robot, and the model makes one call. "Turn around" went from 15 model calls and 73 s to 3 calls and 19 s that way.
 
@@ -57,7 +57,7 @@ flowchart LR
 | Navigation | Goals up to 1 m across a furnished room. After one contact with a chair, the robot refuses to move on stale or unclear sensor data |
 | Picking cubes off the floor | 12 of 14 near-vertical picks held; 8 of 8 in the last session |
 | Stacking three cubes from one command | 3 of 25 attempts, so not reliable yet. The best took 41 s |
-| Collecting socks into a basket | Several delivered in one room: find, grip, carry, drop over the rim, go back. Distant socks are often missed |
+| Collecting socks into a basket | The loop runs end to end: find, grip, carry, drop over the rim, go back. 15 of 17 grips held in the last session; deliveries were confirmed one at a time by the person watching, never a whole room in one run. Distant socks are often missed, and a sweatshirt can read as a sock |
 
 ![Three cubes on the floor before the run, and the finished tower seen from above](docs/img/cube_stack.jpg)
 
@@ -87,8 +87,8 @@ On Windows, use `sync.ps1` and `remote.ps1`. Then copy `config/hwr.env.example` 
 | `cli/`, `deploy/` | Command line, sync, build, takeover and handback |
 | `docs/` | [Runbook](docs/RUNBOOK.md) and [protocol notes](docs/PROTOCOL.md) |
 | `plan/` | Phase plans with acceptance tests, [design decisions](plan/92-decisions.md) and [working rules](plan/91-conventions.md) |
-| `evidence/` | Photos, logs and measurements behind the ticked boxes. Pictures and maps of a private home are left out, so a few links in `plan/` have no target |
+| `evidence/` | Photos, logs and measurements behind the ticked boxes. This robot drove around a private home, so everything that shows rooms, people or floor plans is left out, including whole folders such as the navigation phase. Links in `plan/` that point into them have no target here |
 
 The camera driver and the lidar driver are the vendor's. Everything above them is this project's own code: the vendor software was only read as a specification ([reference sheet](plan/90-clean-room-reference.md)), never copied.
 
-This stack also runs the robot in [ColonyPicker](https://github.com/Porkchop911/ColonyPicker_Metahackathon), where the arm picks bacterial colonies from agar plates.
+This stack also runs the robot in [ColonyPicker](https://github.com/Porkchop911/ColonyPicker_Metahackathon), where the arm picks microbial colonies off agar plates.
