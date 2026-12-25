@@ -13,3 +13,10 @@ config/hwr.env
 
 .pytest_tmp*/
 .pytest_runtime*/
+
+# Run logs, maps and pictures of the place the robot works in
+state/
+maps/
+life_loop.log
+life_session*.txt
+hwr_view_*.jpg

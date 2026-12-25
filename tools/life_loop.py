@@ -3,7 +3,7 @@
 Resuming one long session spent ~255 s of a ~300 s tick re-reading history; long-term facts live in
 Hermes memory anyway. --persistent restores the single resumed session.
 Runs on the PC:  python tools/life_loop.py [--interval-min 5] [--ticks 0] [--persistent]
-Ctrl+C stops it. Each tick is logged to evidence/phase10/life_loop.log.
+Ctrl+C stops it. Each tick is logged to state/life_loop.log, which stays out of git.
 """
 from __future__ import annotations
 
@@ -16,8 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# Existing folder (no new dirs without asking): the agent phase evidence.
-STATE = ROOT / "evidence" / "phase10"
+STATE = ROOT / "state"           # git-ignored: the log describes the room and the people in it
 SESSION_FILE = STATE / "life_session.txt"
 PROMPT = (
     "[life tick {n}, {time}] Nobody is giving you a task right now; live your life, comrade. "
@@ -53,6 +52,7 @@ def main() -> None:
     parser.add_argument("--persistent", action="store_true", help="resume one long session (old behaviour)")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows console is cp1252
+    STATE.mkdir(exist_ok=True)
     n = 0
     while args.ticks == 0 or n < args.ticks:
         n += 1

@@ -4,10 +4,10 @@ Built while the robot was off. Nothing in this file has run on the robot yet.
 
 | Item | Commit | Status |
 |---|---|---|
-| 18.1 landmarks | `earlier` | live 2026-10-18: chair anchored, `goto_place("chair")` arrived 0.41 m, user-confirmed (1/1). Fixes below |
-| 18.2 follow v2 | `earlier` | code + tests of the pure helpers; the gateway loop is untested |
-| 18.3 mapping | `earlier` | code + tests; explore node change untested |
-| 18.4 reverse | `earlier` | live 2026-10-18: retrace 0.15 → 0.159 m (map 0.140) ✓; turn 30° then back → refused ✓; box test skipped (user). Fixes: QoS mismatch, rear poses re-taught, empty rear view now refuses |
+| 18.1 landmarks | `8ef9cb9` | live 2026-10-18: chair anchored, `goto_place("chair")` arrived 0.41 m, user-confirmed (1/1). Fixes below |
+| 18.2 follow v2 | `9574d0e` | code + tests of the pure helpers; the gateway loop is untested |
+| 18.3 mapping | `42aeecb` | code + tests; explore node change untested |
+| 18.4 reverse | `37dfbfa` | live 2026-10-18: retrace 0.15 → 0.159 m (map 0.140) ✓; turn 30° then back → refused ✓; box test skipped (user). Fixes: QoS mismatch, rear poses re-taught, empty rear view now refuses |
 The rule for every item: the logic is a pure function in `hwr_core` with unit tests, and the ROS
 nodes and gateway only wire it in. Each item ends with the live acceptance test to run next session.
 

@@ -17,15 +17,14 @@
   committed rotation targets, checkpoint saves, and restartable mapper state
   are implemented.
 - [ ] **9.3 Live run.** Stationary characterization and bounded canaries pass.
-  Sectors 3-11 advanced the 2026-07-31 route about 1.92 m net through the
-  living/dining furniture field with no reported contact. The persistent leg
+  Sectors 3-11 advanced the 2026-07-31 route about 1.92 m net through a
+  furnished room with no reported contact. The persistent leg
   cap is 0.10 m, the metric margin is 0.25 m, and navigation now has a physical
   odometry leash. The current map, trajectory overlay, pose-linked evidence,
   and grounded space description are saved. Remaining: reduce excessive yaw
   staging, explore the darker passage and remaining bright-side sector,
   complete coverage/frontier replay and loop validation, then meet the 90%
-  safely reachable target. Detailed sequence:
-  `13-downstairs-exploration-session.md`.
+  safely reachable target.
 
 ### Arm
 - [ ] **9.4 Pose library + primitives.** `hwr_arm`: named poses YAML (forward-look, floor-look, ceiling-look, carry, tucked — seeded from the known-good pulses), smooth multi-servo interpolation (duration-based, using the protocol's native duration field), gripper open/close/grip-with-timeout.
